@@ -126,7 +126,7 @@ func newServeCmd(opts *options) *cobra.Command {
 					fmt.Fprintf(os.Stderr, "relwatch: %v\n", err)
 					return
 				}
-				newReleases, err := checkAll(ctx, opts, st, "", "", includePrereleases, os.Stderr)
+				newReleases, err := checkAll(ctx, opts, st, "", "", includePrereleases, os.Stdout, os.Stderr)
 				if err != nil {
 					fmt.Fprintf(os.Stderr, "relwatch: check failed: %v\n", err)
 					return

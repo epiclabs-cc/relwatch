@@ -67,10 +67,15 @@ relwatch check --project name
 ```
 
 The very first `check` of a project is a **baseline**: it backfills the release
-history silently and reports nothing. From the **second** check onward, only
+history without announcing new releases. From the **second** check onward, only
 releases that appeared since the previous poll are reported as new. This means
 you can wire `check` into your own cron/etc without spamming yourself with
 everything the repo released last year.
+
+In the summary, `Checked 2 of 3 project(s)` means two projects were polled
+successfully. A failed poll stays in the total. If the poll succeeds but
+saving a release fails, the item still counts as checked. The same rule
+applies to images and feeds. Check stderr for details of any errors.
 
 #### Picking a single project
 

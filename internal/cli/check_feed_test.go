@@ -49,12 +49,12 @@ func TestCheckAllFeed(t *testing.T) {
 
 	opts := &options{}
 	body.Store(atomFeed("A", "B"))
-	if _, err := checkAll(context.Background(), opts, st, "", "", false, io.Discard); err != nil {
+	if _, err := checkAll(context.Background(), opts, st, "", "", false, io.Discard, io.Discard); err != nil {
 		t.Fatalf("baseline check: %v", err)
 	}
 
 	body.Store(atomFeed("C", "A", "B"))
-	newRels, err := checkAll(context.Background(), opts, st, "", "", false, io.Discard)
+	newRels, err := checkAll(context.Background(), opts, st, "", "", false, io.Discard, io.Discard)
 	if err != nil {
 		t.Fatalf("second check: %v", err)
 	}

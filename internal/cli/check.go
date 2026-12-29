@@ -108,12 +108,12 @@ func runCheck(ctx context.Context, opts *options, target, provider string, inclu
 		return nil, err
 	}
 	defer st.Close()
-	return checkAll(ctx, opts, st, target, provider, includePrereleases, errOut)
+	return checkAll(ctx, opts, st, target, provider, includePrereleases, os.Stdout, errOut)
 }
 
 // checkAll runs one poll cycle against the given store. `check` opens a store
 // per invocation; `serve` shares one long-lived store with the HTTP API.
-func checkAll(ctx context.Context, opts *options, st *store.Store, target, provider string, includePrereleases bool, errOut io.Writer) ([]notify.NewRelease, error) {
+func checkAll(ctx context.Context, opts *options, st *store.Store, target, provider string, includePrereleases bool, out, errOut io.Writer) ([]notify.NewRelease, error) {
 	newReleases := []notify.NewRelease{}
 
 	projects, err := st.ListProjects()
@@ -184,7 +184,7 @@ func checkAll(ctx context.Context, opts *options, st *store.Store, target, provi
 					if !rel.PublishedAt.IsZero() {
 						when = fmt.Sprintf(" (%s)", rel.PublishedAt.Format(time.RFC3339))
 					}
-					fmt.Printf("new release: %s %s%s %s\n", p.Name, rel.Tag, when, rel.URL)
+					fmt.Fprintf(out, "new release: %s %s%s %s\n", p.Name, rel.Tag, when, rel.URL)
 					newReleases = append(newReleases, notify.NewRelease{
 						ProjectID:   p.ID,
 						ProjectName: p.Name,
@@ -240,7 +240,7 @@ func checkAll(ctx context.Context, opts *options, st *store.Store, target, provi
 					break
 				}
 				if moved && !baseline {
-					fmt.Printf("new image release: %s %s (%s) %s\n",
+					fmt.Fprintf(out, "new image release: %s %s (%s) %s\n",
 						img.Name, e.Tag, e.Digest, e.URL)
 					newReleases = append(newReleases, notify.NewRelease{
 						ProjectID:   img.ID,
@@ -306,7 +306,7 @@ func checkAll(ctx context.Context, opts *options, st *store.Store, target, provi
 				if !rel.PublishedAt.IsZero() {
 					when = fmt.Sprintf(" (%s)", rel.PublishedAt.Format(time.RFC3339))
 				}
-				fmt.Printf("new release: %s %s%s %s\n", f.Name, rel.Tag, when, rel.URL)
+				fmt.Fprintf(out, "new release: %s %s%s %s\n", f.Name, rel.Tag, when, rel.URL)
 				newReleases = append(newReleases, notify.NewRelease{
 					ProjectID:   f.ID,
 					ProjectName: f.Name,
@@ -325,7 +325,7 @@ func checkAll(ctx context.Context, opts *options, st *store.Store, target, provi
 	if len(projects) == 0 && len(images) == 0 && len(feeds) == 0 {
 		fmt.Fprintf(errOut, "nothing tracked in %s; add one with: relwatch project add, relwatch image add, or relwatch feed add\n", opts.dbPath)
 	}
-	fmt.Println(checkSummary(
+	fmt.Fprintln(out, checkSummary(
 		checkCount{"project(s)", checked, len(selected)},
 		checkCount{"image(s)", imagesChecked, len(images)},
 		checkCount{"feed(s)", feedsChecked, len(feeds)},
